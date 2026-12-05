@@ -1,0 +1,99 @@
+# 1) POST /api/links — створення з автоматичним кодом (201 Created)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://lpnu.ua/"
+}'
+
+# 2) POST /api/links — створення з власним alias (201 Created)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://github.com/",
+  "alias": "my-github"
+}'
+
+# 3) POST /api/links — конфлікт дубліката alias (409 Conflict)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://google.com/",
+  "alias": "my-github"
+}'
+
+# 4) POST /api/links — невалідний URL (400 Bad Request)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "not-a-valid-url"
+}'
+
+# 5) GET /api/links — перелік усіх посилань (200 OK)
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+# 6а) GET /api/links/{code} — деталі існуючого посилання (200 OK)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/my-github' \
+  -H 'accept: */*'
+
+# 6б) GET /api/links/{code} — неіснуючий код (404 Not Found)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/does-not-exist' \
+  -H 'accept: */*'
+
+# 7а) GET /{code} — перенаправлення за коротким кодом (302 Found)
+curl -X 'GET' \
+  'http://localhost:8080/my-github' \
+  -H 'accept: */*'
+
+# 7б) GET /{code} — перехід за неіснуючим кодом (404 Not Found)
+curl -X 'GET' \
+  'http://localhost:8080/does-not-exist' \
+  -H 'accept: */*'
+
+# 8а) PATCH /api/links/{code} — оновлення оригінальної адреси (200 OK)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/my-github' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://developer.mozilla.org/uk/"
+}'
+
+# 8б) PATCH /api/links/{code} — невалідний URL при оновленні (400 Bad Request)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/my-github' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "invalid-url"
+}'
+
+# 8в) PATCH /api/links/{code} — оновлення неіснуючого коду (404 Not Found)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/does-not-exist' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "originalUrl": "https://example.com/"
+}'
+
+# 9а) DELETE /api/links/{code} — видалення посилання (204 No Content)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/FaGGxb' \
+  -H 'accept: */*'
+
+# 9б) DELETE /api/links/{code} — повторне видалення / неіснуючий код (404 Not Found)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/FaGGxb' \
+  -H 'accept: */*'
